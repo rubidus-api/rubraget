@@ -7,6 +7,24 @@
 #include <stdio.h>
 #include <string.h>
 
+bool rg_win_find_installed_product_code(
+    const char *upgrade_code_utf8,
+    char *out_product_code,
+    int out_cap) {
+    if (!out_product_code || out_cap <= 0) return false;
+    out_product_code[0] = '\0';
+    if (!upgrade_code_utf8 || upgrade_code_utf8[0] == '\0') return false;
+
+    wchar_t wuc[64];
+    if (!rg_win_utf8_to_wide(upgrade_code_utf8, wuc, 64)) return false;
+
+    wchar_t prod_code[40] = { 0 };
+    if (MsiEnumRelatedProductsW(wuc, 0, 0, prod_code) != ERROR_SUCCESS) {
+        return false;
+    }
+    return rg_win_wide_to_utf8(prod_code, out_product_code, out_cap) && out_product_code[0] != '\0';
+}
+
 static bool rg_detect_via_msi(const char *upgrade_code_utf8, char *out_ver, int out_cap) {
     if (!upgrade_code_utf8 || upgrade_code_utf8[0] == '\0') return false;
     wchar_t wuc[64];

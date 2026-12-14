@@ -71,5 +71,6 @@ void rg_worker_allow_http_and_retry(rg_worker_t *w, size_t q_idx);
 void rg_worker_retry_queue_item(rg_worker_t *w, size_t q_idx);
 void rg_worker_cancel_queue_item(rg_worker_t *w, size_t q_idx);
 void rg_worker_run_manual_msi_install(rg_worker_t *w, HWND owner, const char *msi_path, bool has_chk_warn);
+bool rg_worker_request_self_uninstall(rg_worker_t *w, HWND owner);
 
 #endif /* RUBRAGET_WIN_WORKER_H */

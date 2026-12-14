@@ -10,8 +10,8 @@ upgrade-code = "{8A4F2C1E-6B9D-4E3A-9C7B-2F5E1D8A4C60}"
 ui = "installdir"
 
 [define]
-VERSION = "0.1.1"
-STAGE = "../../dist/rubraget-0.1.1"
+VERSION = "0.1.2"
+STAGE = "../../dist/rubraget-0.1.2"
 
 [ui]
 languages = ["en", "ko"]

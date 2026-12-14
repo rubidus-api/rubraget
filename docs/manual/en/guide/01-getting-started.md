@@ -26,7 +26,7 @@ The main window provides three tabs built on `slit_gui_lib`:
 
 1. **Queue & URL**: Paste any direct `.msi`/archive URL, GitHub `owner/repo`, or URL template with `{placeholder}` tokens. Dynamic input boxes appear for template parameters, alongside **Download**, **Save as Preset**, per-item **Auto-install MSI** override, queue row selection/deletion, and **Open Downloads**.
 2. **Presets**: Lists the 6 built-in Rubra series presets plus user-added repositories. Shows local installed version vs latest remote release state, **Check All**, **Update Selected**, per-preset **Check / Download / Install**, and **Add Repo / Preset**.
-3. **Settings**: Configure the download directory, global **Auto-install downloaded MSI**, installer UI level (`/i "<path>" /qb` basic progress UI vs `/i "<path>"`), and INI/TOML **Export / Import** via file or clipboard.
+3. **Settings**: Configure the download directory, global **Auto-install downloaded MSI**, installer UI level (`/i "<path>" /qb` basic progress UI vs `/i "<path>"`), INI/TOML **Export / Import** via file or clipboard, and **Maintenance -> Uninstall RubraGet...** (self-deleting uninstall helper for either MSI or portable mode).
 
 ![RubraGet Queue & URL tab resolving a release URL template and listing a verified MSI download](../../../../screenshots/queue-tab.png)
 

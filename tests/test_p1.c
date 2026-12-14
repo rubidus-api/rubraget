@@ -7,6 +7,7 @@
 #include "rg_preset.h"
 #include "rg_queue.h"
 #include "rg_resume.h"
+#include "rg_self_ops.h"
 #include "rg_settings.h"
 #include "rg_template.h"
 
@@ -365,6 +366,45 @@ static void test_queue(proven_allocator_t alloc) {
     rg_queue_destroy(alloc, &q);
 }
 
+static void test_self_ops(proven_allocator_t alloc) {
+    RG_P1_CHECK(rg_is_valid_guid(pv("{8A4F2C1E-6B9D-4E3A-9C7B-2F5E1D8A4C60}")));
+    RG_P1_CHECK(!rg_is_valid_guid(pv("8A4F2C1E-6B9D-4E3A-9C7B-2F5E1D8A4C60")));
+    RG_P1_CHECK(!rg_is_valid_guid(pv("{8A4F2C1E-6B9D-4E3A-9C7B-2F5E1D8A4C6G}")));
+    RG_P1_CHECK(!rg_is_valid_guid(pv("{8A4F2C1E-6B9D-4E3A-9C7B-2F5E1D8A4C60} & calc")));
+
+    RG_P1_CHECK(rg_is_safe_bat_path(pv("C:\\RubraGet\\rubraget.exe")));
+    RG_P1_CHECK(rg_is_safe_bat_path(pv("\\\\server\\share\\rubraget.exe")));
+    RG_P1_CHECK(!rg_is_safe_bat_path(pv("relative\\rubraget.exe")));
+    RG_P1_CHECK(!rg_is_safe_bat_path(pv("C:\\foo&calc.exe")));
+    RG_P1_CHECK(!rg_is_safe_bat_path(pv("C:\\%COMSPEC%\\a.exe")));
+    RG_P1_CHECK(!rg_is_safe_bat_path(pv("C:\\foo\"bar\\a.exe")));
+    RG_P1_CHECK(!rg_is_safe_bat_path(pv("C:\\foo\nbar")));
+
+    proven_u8str_t bat = { 0 };
+    RG_P1_CHECK(rg_format_msi_uninstall_bat(0, pv("{8A4F2C1E-6B9D-4E3A-9C7B-2F5E1D8A4C60}"), true, alloc, &bat) == PROVEN_ERR_INVALID_ARG);
+    RG_P1_CHECK(rg_format_msi_uninstall_bat(1234, pv("bad"), true, alloc, &bat) == PROVEN_ERR_INVALID_ARG);
+
+    RG_P1_CHECK(rg_format_msi_uninstall_bat(4321, pv("{C38759ED-9617-899E-A22D-1D3C63854502}"), true, alloc, &bat) == PROVEN_OK);
+    proven_u8str_view_t bv = proven_u8str_as_view(&bat);
+    RG_P1_CHECK(proven_u8str_view_contains(bv, pv("PID eq 4321")));
+    RG_P1_CHECK(proven_u8str_view_contains(bv, pv("\"%SystemRoot%\\System32\\msiexec.exe\" /x {C38759ED-9617-899E-A22D-1D3C63854502} /qb")));
+    RG_P1_CHECK(proven_u8str_view_contains(bv, pv("del /f /q \"%~f0\"")));
+    proven_u8str_destroy(alloc, &bat);
+
+    RG_P1_CHECK(rg_format_portable_uninstall_bat(
+        5678,
+        pv("C:\\RubraGet\\rubraget.exe"),
+        pv("C:\\RubraGet\\rubraget.ini"),
+        pv("C:\\RubraGet\\queue.ini"),
+        alloc, &bat) == PROVEN_OK);
+    bv = proven_u8str_as_view(&bat);
+    RG_P1_CHECK(proven_u8str_view_contains(bv, pv("if exist \"C:\\RubraGet\\rubraget.exe\" del /f /q \"C:\\RubraGet\\rubraget.exe\"")));
+    RG_P1_CHECK(proven_u8str_view_contains(bv, pv("if exist \"C:\\RubraGet\\rubraget.ini\" del /f /q \"C:\\RubraGet\\rubraget.ini\"")));
+    RG_P1_CHECK(proven_u8str_view_contains(bv, pv("if exist \"C:\\RubraGet\\queue.ini\" del /f /q \"C:\\RubraGet\\queue.ini\"")));
+    RG_P1_CHECK(proven_u8str_view_contains(bv, pv("del /f /q \"%~f0\"")));
+    proven_u8str_destroy(alloc, &bat);
+}
+
 void rg_test_p1_run(int *failures) {
     g_p1_fail = failures;
     proven_alloc_check_entry_t entries[512] = { 0 };
@@ -380,6 +420,7 @@ void rg_test_p1_run(int *failures) {
     test_preset(alloc);
     test_settings(alloc);
     test_queue(alloc);
+    test_self_ops(alloc);
 
     RG_P1_CHECK(proven_alloc_check_live(&ac) == 0);
     RG_P1_CHECK(ac.faults == 0);

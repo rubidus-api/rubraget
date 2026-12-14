@@ -18,6 +18,14 @@ bool rg_win_detect_installed(
     int out_cap);
 
 /**
+ * @brief Lookup installed MSI ProductCode GUID (`{...}`) from an UpgradeCode GUID.
+ */
+bool rg_win_find_installed_product_code(
+    const char *upgrade_code_utf8,
+    char *out_product_code,
+    int out_cap);
+
+/**
  * @brief Read UpgradeCode, ProductName, and ProductVersion from a local .msi file.
  */
 bool rg_win_read_msi_info(

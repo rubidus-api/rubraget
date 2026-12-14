@@ -56,6 +56,7 @@ enum {
     ID_BTN_EXPORT_CLIP = 405,
     ID_BTN_IMPORT_FILE = 406,
     ID_BTN_IMPORT_CLIP = 407,
+    ID_BTN_SELF_UNINSTALL = 408,
 
     /* Per-row actions (base + row index * 16) */
     ID_Q_ROW_BASE = 1000,
@@ -372,6 +373,11 @@ static void rg_describe_settings_tab(slit_gui_win *w, rg_ui_state_t *ui) {
     slit_gui_button(w, ID_BTN_EXPORT_CLIP, L"Copy Export", 0);
     slit_gui_button(w, ID_BTN_IMPORT_FILE, L"Import File...", 0);
     slit_gui_button(w, ID_BTN_IMPORT_CLIP, L"Import Clipboard", 0);
+    slit_gui_break(w);
+
+    slit_gui_text(w, L"Maintenance", SLIT_GUI_HEADING);
+    slit_gui_break(w);
+    slit_gui_button(w, ID_BTN_SELF_UNINSTALL, L"Uninstall RubraGet...", 0);
     slit_gui_break(w);
 }
 
@@ -810,6 +816,10 @@ static bool rg_on_event(slit_gui_win *w, const slit_gui_event *e, void *user) {
             proven_u8str_destroy(ui->worker.alloc, &txt);
         }
         rg_refresh_status(ui);
+        return true;
+    }
+    if (e->id == ID_BTN_SELF_UNINSTALL) {
+        (void)rg_worker_request_self_uninstall(&ui->worker, ui->hwnd);
         return true;
     }
 

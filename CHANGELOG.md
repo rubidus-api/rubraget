@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 This project follows Keep a Changelog.
 
+## [0.1.2] - 2026-12-14
+
+### Added
+
+- Race-free `--self-update` helper (`rg_win_msi_launch_self_update_helper`, `rg_win_msi_run_self_update_helper`): copies the running binary to `%TEMP%\rubraget-updater.exe`, waits for parent PID exit, runs `msiexec.exe /i "<path>" /qb`, relaunches RubraGet cleanly, and cleans up the temporary helper on next start.
+- Safe `.bat` self-uninstall (`Settings -> Maintenance -> Uninstall RubraGet...`, `src/core/rg_self_ops.{h,c}`): validates ProductCode GUID and rooted paths without `cmd.exe` metacharacters, switches working directory to `%TEMP%` so install folders are unlocked cleanly, waits for PID exit, invokes `%SystemRoot%\System32\msiexec.exe /x {ProductCode}` (or deletes explicit portable `rubraget.exe`, `rubraget.ini`, `queue.ini` files), and deletes itself (`del /f /q "%~f0"`).
+
+### Verified
+
+- Core tests (`T001`–`T011`) on Linux ASan+UBSan (`./nob test`) and Windows 11 (`rubraget-tests.exe`).
+- Windows 11 VM end-to-end upgrade & self-ops: `0.1.1 -> 0.1.2` `/qb` MSI major upgrade, `0.1.2 -> 0.1.99` live `--self-update` helper upgrade + relaunch, and `.bat` self-uninstall for both MSI and portable modes.
+
 ## [0.1.1] - 2026-12-14
 
 ### Fixed

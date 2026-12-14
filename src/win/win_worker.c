@@ -281,6 +281,18 @@ static void rg_check_preset_idx(rg_worker_t *w, size_t idx) {
     rg_post_update(w);
 }
 
+static bool rg_worker_trigger_self_update(rg_worker_t *w, HWND hwnd, const char *msi_path, bool basic_ui) {
+    bool launched = rg_win_msi_launch_self_update_helper(msi_path, basic_ui, w->paths.exe_path);
+    if (!launched) {
+        launched = rg_win_msi_install(msi_path, basic_ui, true, nullptr);
+    }
+    if (launched && hwnd) {
+        PostMessageW(hwnd, WM_APP_RG_SELF_UPDATE_EXIT, 0, 0);
+        return true;
+    }
+    return false;
+}
+
 static void rg_run_next_download(rg_worker_t *w) {
     proven_u64 item_id = 0;
     char url[1024] = { 0 }, dest[RG_WIN_PATH_CAP] = { 0 }, part[RG_WIN_PATH_CAP] = { 0 };
@@ -411,14 +423,18 @@ static void rg_run_next_download(rg_worker_t *w) {
         }
 
         self_update = (_stricmp(msi_uc, RUBRAGET_SELF_UPGRADE_CODE) == 0);
-        DWORD exit_code = 0;
-        bool launched = rg_win_msi_install(dest, basic_ui, self_update, &exit_code);
-        if (launched && self_update) {
-            if (w->notify_hwnd) {
-                PostMessageW(w->notify_hwnd, WM_APP_RG_SELF_UPDATE_EXIT, 0, 0);
+        if (self_update) {
+            if (rg_worker_trigger_self_update(w, w->notify_hwnd, dest, basic_ui)) {
+                return;
             }
+            EnterCriticalSection(&w->cs);
+            rg_set_status_locked(w, "Failed to launch self-update helper");
+            LeaveCriticalSection(&w->cs);
+            rg_post_update(w);
             return;
         }
+        DWORD exit_code = 0;
+        bool launched = rg_win_msi_install(dest, basic_ui, false, &exit_code);
         EnterCriticalSection(&w->cs);
         if (!launched) {
             rg_set_status_locked(w, "Failed to launch msiexec.exe");
@@ -748,12 +764,19 @@ void rg_worker_run_manual_msi_install(rg_worker_t *w, HWND owner, const char *ms
     LeaveCriticalSection(&w->cs);
 
     bool self_update = (_stricmp(uc, RUBRAGET_SELF_UPGRADE_CODE) == 0);
-    DWORD exit_code = 0;
-    bool ok = rg_win_msi_install(msi_path, basic_ui, self_update, &exit_code);
-    if (ok && self_update) {
-        PostMessageW(owner, WM_APP_RG_SELF_UPDATE_EXIT, 0, 0);
+    if (self_update) {
+        if (rg_worker_trigger_self_update(w, owner, msi_path, basic_ui)) {
+            return;
+        }
+        EnterCriticalSection(&w->cs);
+        rg_set_status_locked(w, "Failed to launch self-update helper");
+        LeaveCriticalSection(&w->cs);
+        rg_post_update(w);
         return;
     }
+
+    DWORD exit_code = 0;
+    bool ok = rg_win_msi_install(msi_path, basic_ui, false, &exit_code);
     EnterCriticalSection(&w->cs);
     if (!ok) {
         rg_set_status_locked(w, "Failed to launch msiexec.exe");
@@ -765,4 +788,49 @@ void rg_worker_run_manual_msi_install(rg_worker_t *w, HWND owner, const char *ms
     }
     LeaveCriticalSection(&w->cs);
     rg_post_update(w);
+}
+
+bool rg_worker_request_self_uninstall(rg_worker_t *w, HWND owner) {
+    if (!w) return false;
+    bool portable = false;
+    bool basic_ui = true;
+    char exe_p[RG_WIN_PATH_CAP] = { 0 };
+    char ini_p[RG_WIN_PATH_CAP] = { 0 };
+    char q_p[RG_WIN_PATH_CAP] = { 0 };
+
+    EnterCriticalSection(&w->cs);
+    portable = w->paths.portable_mode;
+    basic_ui = w->settings.options.msi_ui_basic;
+    snprintf(exe_p, sizeof(exe_p), "%s", w->paths.exe_path);
+    snprintf(ini_p, sizeof(ini_p), "%s", w->paths.settings_path);
+    snprintf(q_p, sizeof(q_p), "%s", w->paths.queue_path);
+    LeaveCriticalSection(&w->cs);
+
+    char prod_code[64] = { 0 };
+    bool use_msi = !portable && rg_win_find_installed_product_code(
+        RUBRAGET_SELF_UPGRADE_CODE, prod_code, (int)sizeof(prod_code));
+
+    const wchar_t *prompt = use_msi
+        ? L"Uninstall RubraGet from this computer via Windows Installer?\n"
+          L"RubraGet will close while the uninstaller runs."
+        : L"Remove this RubraGet executable and its local config/queue files?\n"
+          L"RubraGet will exit and remove them automatically.";
+
+    if (MessageBoxW(owner, prompt, L"Uninstall RubraGet", MB_YESNO | MB_ICONWARNING) != IDYES) {
+        return false;
+    }
+
+    bool ok = use_msi
+        ? rg_win_msi_launch_self_uninstall_bat(prod_code, basic_ui, nullptr, nullptr, nullptr)
+        : rg_win_msi_launch_self_uninstall_bat(nullptr, basic_ui, exe_p, ini_p, q_p);
+    if (ok) {
+        PostMessageW(owner, WM_APP_RG_SELF_UPDATE_EXIT, 0, 0);
+        return true;
+    }
+
+    EnterCriticalSection(&w->cs);
+    rg_set_status_locked(w, "Failed to launch self-uninstall script");
+    LeaveCriticalSection(&w->cs);
+    rg_post_update(w);
+    return false;
 }

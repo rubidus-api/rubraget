@@ -2,8 +2,11 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <objbase.h>
+#include <shellapi.h>
+#include <stdlib.h>
 #include <string.h>
 
+#include "win_msi.h"
 #include "win_ui.h"
 
 static void rg_enable_dpi_awareness(void) {
@@ -30,6 +33,23 @@ int WINAPI wWinMain(
     (void)nCmdShow;
 
     (void)SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32);
+
+    int argc = 0;
+    LPWSTR *argv = CommandLineToArgvW(GetCommandLineW(), &argc);
+    if (argv != nullptr) {
+        if (argc >= 5 && wcscmp(argv[1], L"--self-update") == 0) {
+            DWORD parent_pid = (DWORD)wcstoul(argv[2], nullptr, 10);
+            bool basic_ui = (wcscmp(argv[3], L"1") == 0);
+            const wchar_t *msi_w = argv[4];
+            const wchar_t *relaunch_w = (argc >= 6) ? argv[5] : nullptr;
+            int rc = rg_win_msi_run_self_update_helper(parent_pid, basic_ui, msi_w, relaunch_w);
+            LocalFree(argv);
+            return rc;
+        }
+        LocalFree(argv);
+    }
+
+    rg_win_msi_cleanup_updater_helper();
     rg_enable_dpi_awareness();
     HRESULT co_hr = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
     int rc = rg_win_app_run(hInstance);

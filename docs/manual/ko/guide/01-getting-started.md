@@ -26,7 +26,7 @@ RubraGet은 실행 파일 옆 `rubraget.ini` 존재 여부에 따라 설치 모�
 
 1. **Queue & URL**: 직접 `.msi`/아카이브 URL, GitHub `owner/repo`, 또는 `{placeholder}` URL 템플릿을 입력합니다. 자리표시자에 맞는 입력 상자가 동적으로 나타나며, **Download**, **Save as Preset**, 항목별 **Auto-install MSI** 재정의, 대기열 행 선택/삭제, **Open Downloads** 기능을 제공합니다.
 2. **Presets**: 기본 등록된 6개 Rubra 시리즈 프리셋과 사용자 저장소를 표시합니다. 로컬에 설치된 버전과 원격 최신 버전을 비교한 상태 표시, **Check All**, **Update Selected**, 개별 **Check / Download / Install**, **Add Repo / Preset**을 지원합니다.
-3. **Settings**: 다운로드 폴더, 전역 **Auto-install downloaded MSI**, 설치 UI 수준(`/i "<path>" /qb` 기본 진행 UI 또는 `/i "<path>"`), INI/TOML 파일·클립보드 **Export / Import**를 설정합니다.
+3. **Settings**: 다운로드 폴더, 전역 **Auto-install downloaded MSI**, 설치 UI 수준(`/i "<path>" /qb` 기본 진행 UI 또는 `/i "<path>"`), INI/TOML 파일·클립보드 **Export / Import**, 그리고 **Maintenance -> Uninstall RubraGet...**(MSI 제거 또는 포터블 파일 정리를 위한 자체 삭제 제거 도우미)을 제공합니다.
 
 ![URL 템플릿 치환과 완료된 MSI 다운로드 대기열을 보여 주는 RubraGet Queue & URL 탭](../../../../screenshots/queue-tab.png)
 

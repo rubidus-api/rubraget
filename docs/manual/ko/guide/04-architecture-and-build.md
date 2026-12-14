@@ -30,8 +30,8 @@ sh scripts/dist.sh           # dist/rubraget-<ver>.msi, -win-x64.exe, SHA256SUMS
 
 ## 현재 검증 범위
 
-- **검증 완료 (`v0.1.1`)**:
-  - Linux ASan, UBSan, 누수 검사 환경에서 이식 가능한 `src/core/` 단위 테스트와 루프백 `proven_http_server` 통합 테스트 통과 (`./nob test`).
+- **검증 완료 (`v0.1.2`)**:
+  - Linux ASan, UBSan, 누수 검사 환경에서 이식 가능한 `src/core/` 단위 테스트와 루프백 `proven_http_server` 통합 테스트 통과 (`./nob test`, `T001`–`T011`).
   - MinGW-w64 Windows x64 교차 빌드 (`./nob build -target windows`) 및 `.msi` 정적 검증 (`rubrapack lint`, 오류 0 / 경고 0) 통과.
-  - Windows 11 VM 실기 검증: `rubraget-tests.exe` 3회 연속 통과, `msiexec.exe` 무음 설치·제거(`rubraget.msi`), 실제 GitHub Releases `crypt32` TLS 조회 및 `.msi` 다운로드 + SHA-256 검증·`queue.ini` 저장, `UpgradeCode`/Uninstall 레지스트리 기반 로컬 버전 비교(`RubraGet` / `RubraKey`) 확인.
-- **추후 확인 범위**: 구버전 RubraGet 설치 상태에서 새 버전 `/qb` 업그레이드 및 자기 업데이트 실기 시나리오, 프록시/WPAD 환경 테스트.
+  - Windows 11 VM 실기 검증: `rubraget-tests.exe`, `0.1.1 -> 0.1.2` `/qb` MSI 메이저 업그레이드, `--self-update` 헬퍼 실 업그레이드·자동 재실행, MSI·포터블 모드 `.bat` 자기 삭제, 실제 GitHub Releases `crypt32` TLS 조회 및 `.msi` 다운로드 + SHA-256 검증·`queue.ini` 저장, `UpgradeCode`/Uninstall 레지스트리 기반 로컬 버전 비교 확인.
+- **추후 검토 범위**: 기업 프록시/WPAD 환경 지원.

@@ -15,7 +15,7 @@ RubraGet은 [ReteGet](https://github.com/rubidus-api/reteget_apk)의 Windows 대
 - **설치 버전 비교 및 업데이트 안내**: Windows Installer `UpgradeCode`(`msi.dll`), `Uninstall` 레지스트리, 실행 파일 `VERSIONINFO`(`version.dll`)를 조회해 로컬 설치 버전과 원격 최신 버전을 비교(`v` 접두사 및 4자리 MSI `.0` 정규화 포함)하고 `Not installed`, `Update needed`, `Up to date`, `Local newer` 상태로 분류합니다.
 - **Rubra 기본 프리셋과 URL 템플릿**: `RubraGet`, `RubraView`, `RubraKey`, `RubraBox`, `RubraSpice`, `RubraPack` 기본 프리셋을 내장하며, `owner/repo` 확장, `{token}` 템플릿 치환, `*` 와일드카드 매칭, 자연 정렬 기반 최신 버전 선택을 지원합니다.
 - **이어받기 및 검증 HTTPS**: `proven_c_lib` TLS + Windows `crypt32` 루트 인증서 저장소, `https://` -> `http://` 다운그레이드 시 사용자 확인, 강한 ETag / `Last-Modified` 기반 `If-Range` `.part` 이어받기(`2초`/`5초`/`10초` 백오프), 자격 증명 마스킹·내보내기 제거, `SHA256SUMS` 및 GitHub 자산 `digest` 검증(`MD5`/`SHA1`/`SHA256`/`SHA512`)을 수행합니다.
-- **안전한 `msiexec.exe` 실행**: `CreateProcessW`로 Windows 시스템 `msiexec.exe`를 직접 실행합니다(기본 `/i "<path>" /qb`, 전체 UI 선택 가능, 최신/상위 버전은 자동 설치 건너뜀, `RubraGet` 자기 업데이트 시 분리 실행).
+- **안전한 `msiexec.exe` 실행 및 자기 업데이트·자기 삭제**: `CreateProcessW`로 Windows 시스템 `msiexec.exe`를 직접 실행합니다(기본 `/i "<path>" /qb`, 전체 UI 선택 가능, 최신/상위 버전은 자동 설치 건너뜀). 자기 업데이트는 `%TEMP%\rubraget-updater.exe`(`--self-update`) 헬퍼를 거쳐 파일 잠금 없이 교체·재실행하며, `Settings -> Uninstall RubraGet...`에서 자체 삭제되는 `.bat` 스크립트로 MSI 제거(`/x`) 또는 포터블 파일 정리를 수행합니다.
 - **설치 모드 / 포터블 모드 자동 전환**: 기본적으로 `%LOCALAPPDATA%\RubraGet\`을 사용하며, `rubraget.exe` 옆에 `rubraget.ini`가 있으면 포터블 모드로 동작합니다.
 
 ## 다운로드 및 설치
@@ -39,11 +39,11 @@ sh scripts/dist.sh           # dist/ 단독 실행 파일, .msi 생성·lint, SH
 
 ## 검증 현황
 
-- **검증 완료 (`v0.1.1`)**:
-  - Linux ASan + UBSan + 누수 검사 단위 및 루프백 `proven_http_server` 테스트 (`./nob test`).
+- **검증 완료 (`v0.1.2`)**:
+  - Linux ASan + UBSan + 누수 검사 단위 및 루프백 `proven_http_server` 테스트 (`./nob test`, `T001`–`T011`).
   - MinGW-w64 Windows x64 교차 빌드 (`./nob build -target windows`) 및 `rubrapack lint` (오류 0, 경고 0).
-  - Windows 11 VM 실기 검증: `rubraget-tests.exe` 3회 연속 통과, `msiexec` 설치·제거, 실 GitHub Releases `crypt32` TLS 조회 및 `.msi` 다운로드 + SHA-256·`queue.ini` 저장, `UpgradeCode`/Uninstall 레지스트리 기반 로컬 버전 비교 확인.
-- **추후 확인 항목**: 구버전 설치 상태에서 새 버전 `msiexec /qb` 업그레이드 및 자기 업데이트 실기 시나리오, 프록시/WPAD 환경 지원.
+  - Windows 11 VM 실기 검증: `rubraget-tests.exe`, `0.1.1 -> 0.1.2` `/qb` MSI 메이저 업그레이드, `--self-update` 헬퍼 실 업그레이드·자동 재실행, MSI·포터블 모드 `.bat` 자기 삭제, 실 GitHub Releases `crypt32` TLS 조회 및 `.msi` 다운로드 + SHA-256·`queue.ini` 저장, `UpgradeCode`/Uninstall 레지스트리 기반 로컬 버전 비교 확인.
+- **추후 검토 항목**: 기업 프록시/WPAD 환경 지원.
 
 ## 문서
 

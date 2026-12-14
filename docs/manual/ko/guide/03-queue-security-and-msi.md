@@ -30,4 +30,5 @@ RubraGet은 `GetSystemDirectoryW`로 Windows 시스템 디렉터리를 직접 �
 - **전체 UI 선택**: Settings에서 **Basic MSI UI (`/qb`)** 옵션을 끄면 대화형 마법사 UI(`/i "<path>"`)로 실행합니다.
 - **선택적 자동 설치**: 기본값은 비활성(`0`)입니다. 전역 또는 프리셋별로 자동 설치를 켠 경우에도 해시 검증 완료 후 상태가 `Not installed` 또는 `Update needed`일 때만 설치하며, `Up to date`와 `Local newer`는 건너뜁니다.
 - **수동 설치**: 내려받은 `.msi`의 **Install** 버튼을 누르면 실행 전 확인 대화상자를 표시합니다.
-- **자기 업데이트 (Self-Update)**: `RubraGet` 자신을 업데이트할 때는 새 `.msi` 검증 후 `msiexec.exe /i "<path>" /qb`를 분리 실행하고, 실행 중인 파일을 교체할 수 있도록 종료 안내를 표시합니다.
+- **자기 업데이트 도우미 (`--self-update`)**: `RubraGet` 자신을 업데이트할 때는 실행 파일을 `%TEMP%\rubraget-updater.exe`로 복사해 `--self-update` 모드로 실행한 뒤 본 프로세스를 종료합니다. 도우미가 부모 PID 종료를 기다린 뒤 파일 잠금 없이 `msiexec.exe /i "<path>" /qb`를 동기 실행하고, 설치가 끝나면 새 `rubraget.exe`를 재실행하며 다음 시작 시 임시 도우미를 삭제합니다.
+- **자기 삭제 (`Settings -> Uninstall RubraGet...`)**: 설치된 `ProductCode` GUID 또는 셸 메타문자가 없는 명시적 포터블 경로(`rubraget.exe`, `rubraget.ini`, `queue.ini`)만 검증한 뒤 `%TEMP%` 작업 디렉터리에서 실행되는 자체 삭제 `.bat` 스크립트를 생성해 부모 PID 종료 대기 후 `%SystemRoot%\System32\msiexec.exe /x {ProductCode}` 실행 또는 포터블 파일을 지우고 스크립트 자신도 삭제(`del /f /q "%~f0"`)합니다.
