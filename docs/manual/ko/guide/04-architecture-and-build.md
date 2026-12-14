@@ -1,0 +1,34 @@
+# 구조 및 빌드 안내
+
+RubraGet은 이식 가능한 ISO C23 코어 로직과 Windows 전용 UI·레지스트리·MSI 연동 계층을 명확히 분리합니다.
+
+## 저장소 구성
+
+| 경로 | 역할 |
+|---|---|
+| `src/core/` | `<windows.h>` 의존성이 없는 순수 ISO C23 코어 모듈 (`rg_version`, `rg_template`, `rg_index_match`, `rg_http_util`, `rg_checksum`, `rg_resume`, `rg_preset`, `rg_settings`, `rg_queue`, `rg_net`) |
+| `src/win/` | Win32 + `slit_gui_lib` 프런트엔드 (`win_main`, `win_ui`, `win_worker`, `win_paths`, `win_installed`, `win_msi`, `rubraget.rc`, `rubraget.ico`) |
+| `tests/` | Linux ASan + UBSan + `proven_alloc_check_wrap` 테스트 (`test_core.c`, `test_p1.c`, `test_p2.c` 루프백 HTTP 서버 테스트) |
+| `vendor/proven/` | 벤더링된 `proven_c_lib` (`v0.136.0`) |
+| `vendor/slit/` | 벤더링된 `slit_gui_lib` (`v0.0.7`) |
+| `resources/distribution/` | `rubrapack` `.toml` 설치 패키지 정의 (`rubraget.toml`) |
+| `scripts/dist.sh` | `dist/rubraget-<ver>-win-x64.exe`, `rubraget-<ver>.msi`(빌드 + lint), PDF 매뉴얼, `SHA256SUMS` 스테이징 |
+| `nob.c` | 단일 C23 빌드 및 테스트 드라이버 |
+
+## 빌드와 테스트
+
+Linux 환경에서는 호스트 C23 컴파일러(`cc`), Windows x64 교차 컴파일러(`x86_64-w64-mingw32-gcc`, `x86_64-w64-mingw32-windres`), `.msi` 패키징 시 `rubrapack`, PDF 매뉴얼 생성 시 `typst`가 필요합니다.
+
+```sh
+cc nob.c -o nob
+./nob test                   # ASan/UBSan 환경에서 코어 및 루프백 HTTP 테스트 실행
+./nob build -target windows  # build/windows/rubraget.exe 교차 컴파일
+sh scripts/dist.sh           # dist/rubraget-<ver>.msi, -win-x64.exe, SHA256SUMS 생성
+```
+
+모든 C 번역 단위는 `-std=c23 -Wall -Wextra -Werror`로 컴파일됩니다.
+
+## 현재 검증 범위
+
+- **검증 완료**: 이식 가능한 `src/core/` 전체 단위 테스트와 루프백 `proven_http_server` 통합 테스트가 Linux ASan, UBSan, 누수 검사(`./nob test`)에서 통과했습니다. Windows x64 교차 빌드(`./nob build -target windows`) 및 `rubrapack lint`(오류 0, 경고 0)도 통과했습니다.
+- **Windows VM 검증 대기**: `slit_gui_lib` 실화면 렌더링, Windows `crypt32` 기반 실 GitHub API HTTPS 통신, 실환경 `msi.dll`/레지스트리 스캔, `msiexec.exe` 업그레이드 및 자기 업데이트 동작은 실제 Windows 10/11 환경에서 추가 검증이 필요합니다.

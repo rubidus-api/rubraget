@@ -1,0 +1,49 @@
+# RubraGet Windows Installer (built by rubrapack)
+format = 1
+
+[package]
+name = "RubraGet"
+manufacturer = "rubidus"
+version = "$(VERSION)"
+arch = "x64"
+upgrade-code = "{8A4F2C1E-6B9D-4E3A-9C7B-2F5E1D8A4C60}"
+ui = "installdir"
+
+[define]
+VERSION = "0.1.0"
+STAGE = "../../dist/rubraget-0.1.0"
+
+[ui]
+languages = ["en", "ko"]
+launch = "file:App"
+
+[arp]
+icon = "../../src/win/rubraget.ico"
+
+[dir.INSTALLDIR]
+path = "$(ProgramFiles)/RubraGet"
+
+[file.App]
+dir = "INSTALLDIR"
+source = "$(STAGE)/rubraget.exe"
+
+[file.Readme]
+dir = "INSTALLDIR"
+source = "$(STAGE)/README.md"
+
+[file.Changelog]
+dir = "INSTALLDIR"
+source = "$(STAGE)/CHANGELOG.md"
+
+[file.License]
+dir = "INSTALLDIR"
+source = "$(STAGE)/LICENSE"
+
+[file.Notices]
+dir = "INSTALLDIR"
+source = "$(STAGE)/THIRD_PARTY_NOTICES.md"
+
+[shortcut.StartMenu]
+dir = "Programs"
+name = "RubraGet"
+target = "file:App"
