@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 This project follows Keep a Changelog.
 
+## [0.1.1] - 2026-12-14
+
+### Fixed
+
+- Null-safe `rg_u8_cstr()` wrapper across `src/win/` (`win_ui`, `win_worker`) so empty `proven_u8str_t` fields (such as an empty optional Checksum) pass `""` instead of `NULL` (`"(null)"` in `snprintf`).
+- Strip optional UTF-8 BOM (`0xEF 0xBB 0xBF`) in `rg_settings_parse()` so Windows editors and PowerShell BOM-encoded `.ini` files parse cleanly.
+- Widened the main window and `slit_gui_lib` layout (`880x540` DIP, explicit edit box widths) so every Presets row fits cleanly on a single line without wrapping.
+- Auto-create temporary `build/` directory in `tests/test_p2.c` and isolate `proven_http_server` onto `proven_heap_allocator()` so `rubraget-tests.exe` passes reliably from any directory on Windows.
+
+### Documentation & Verification
+
+- Added real Windows 11 screenshots (`screenshots/{presets-tab,queue-tab,settings-tab}.png`) to `README.md`, `README.ko.md`, bilingual manuals, and GitHub Pages.
+- Verified natively on Windows 11 x64: `rubraget-tests.exe` (3 consecutive runs PASS), `msiexec` install & uninstall (`RubraGet.msi`), live GitHub Releases `crypt32` TLS check & 6.96 MB `.msi` download with SHA-256 verification and `queue.ini` persistence, and `UpgradeCode`/Uninstall registry version detection (`0.1.0` / `1.0.3` Up to date).
+
 ## [0.1.0] - 2026-12-14
 
 ### Added

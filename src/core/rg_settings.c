@@ -261,6 +261,9 @@ proven_err_t rg_settings_parse(
     if (!out || !proven_alloc_is_valid(alloc)) return PROVEN_ERR_INVALID_ARG;
     rg_settings_init(out);
     if (!text.ptr || text.size == 0) return PROVEN_OK;
+    if (text.size >= 3 && text.ptr[0] == 0xEF && text.ptr[1] == 0xBB && text.ptr[2] == 0xBF) {
+        text = proven_u8str_view_slice(text, 3, text.size - 3);
+    }
 
     rg_sec_kind_t sec = RG_SEC_NONE;
     rg_preset_t cur = { 0 };

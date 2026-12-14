@@ -17,6 +17,8 @@ On startup, RubraGet populates 6 default presets targeting the `rubidus-api` eco
 
 Each built-in preset queries `https://api.github.com/repos/rubidus-api/<repo>/releases?per_page=20` by default to discover available release assets.
 
+![RubraGet Presets tab on Windows 11 displaying local installed versions and remote GitHub releases](../../../../screenshots/presets-tab.png)
+
 ## GitHub Repo Expansion & Templates
 
 Entering a repository shorthand such as `owner/repo` or `https://github.com/owner/repo` and clicking **Expand Repo** automatically fills:

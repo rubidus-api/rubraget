@@ -17,6 +17,8 @@ RubraGet은 유연한 URL 템플릿·와일드카드 패턴 매칭과 로컬 Win
 
 각 기본 프리셋은 기본적으로 `https://api.github.com/repos/rubidus-api/<repo>/releases?per_page=20`을 조회해 사용 가능한 릴리스 자산을 탐색합니다.
 
+![Windows 11에서 로컬 설치 버전과 원격 GitHub 최신 버전을 비교 표시하는 RubraGet Presets 탭](../../../../screenshots/presets-tab.png)
+
 ## GitHub 저장소 확장과 템플릿
 
 `owner/repo` 또는 `https://github.com/owner/repo`를 입력하고 **Expand Repo**를 누르면 다음 두 항목이 자동 생성됩니다.

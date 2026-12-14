@@ -5,8 +5,8 @@
 1 ICON "rubraget.ico"
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 0,1,0,0
-PRODUCTVERSION 0,1,0,0
+FILEVERSION 0,1,1,0
+PRODUCTVERSION 0,1,1,0
 FILEFLAGSMASK 0x3fL
 FILEFLAGS 0x0L
 FILEOS 0x40004L
@@ -19,12 +19,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "rubidus\0"
             VALUE "FileDescription", "RubraGet GitHub Release & MSI Installer Manager\0"
-            VALUE "FileVersion", "0.1.0.0\0"
+            VALUE "FileVersion", "0.1.1.0\0"
             VALUE "InternalName", "rubraget\0"
             VALUE "LegalCopyright", "Copyright (c) 2026 rubidus\0"
             VALUE "OriginalFilename", "rubraget.exe\0"
             VALUE "ProductName", "RubraGet\0"
-            VALUE "ProductVersion", "0.1.0\0"
+            VALUE "ProductVersion", "0.1.1\0"
         END
     END
     BLOCK "VarFileInfo"

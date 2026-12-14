@@ -13,6 +13,11 @@
 
 #include <stdio.h>
 #include <string.h>
+#ifdef _WIN32
+#include <direct.h>
+#else
+#include <sys/stat.h>
+#endif
 
 static int *g_p2_fail = nullptr;
 
@@ -149,7 +154,7 @@ void rg_test_p2_run(int *failures) {
     proven_sha256_to_hex(raw_sha, sc.payload_sha256);
 
     proven_http_server_config_t scfg = {
-        .alloc = alloc,
+        .alloc = proven_heap_allocator(),
         .handler = p2_srv_handler,
         .handler_ctx = &sc,
     };
@@ -162,6 +167,11 @@ void rg_test_p2_run(int *failures) {
     proven_thread_t th = { 0 };
     RG_P2_CHECK(proven_thread_create(&th, nullptr, p2_srv_thread, srv) == PROVEN_OK);
 
+#ifdef _WIN32
+    (void)_mkdir("build");
+#else
+    (void)mkdir("build", 0755);
+#endif
     rg_net_ctx_t nctx = { 0 };
     RG_P2_CHECK(rg_net_ctx_init(alloc, (proven_u8str_view_t){ 0 }, p2v("RubraGetTest/0.1.0"), &nctx) == PROVEN_OK);
     rg_net_fs_t fs = rg_net_fs_stdio();

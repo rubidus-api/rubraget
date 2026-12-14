@@ -74,9 +74,9 @@ void rg_worker_rescan_installed_locked(rg_worker_t *w) {
         rg_preset_rt_t *rt = &w->rt[i];
         char ver[64] = { 0 };
         (void)rg_win_detect_installed(
-            proven_u8str_as_cstr(&p->upgrade_code),
-            proven_u8str_as_cstr(&p->product_name),
-            proven_u8str_as_cstr(&p->exe_path),
+            rg_u8_cstr(&p->upgrade_code),
+            rg_u8_cstr(&p->product_name),
+            rg_u8_cstr(&p->exe_path),
             ver, (int)sizeof(ver));
         snprintf(rt->installed_ver, sizeof(rt->installed_ver), "%s", ver);
         if (rt->latest_ver[0] != '\0') {
@@ -118,12 +118,12 @@ static void rg_worker_progress_cb(void *user, proven_u64 done, proven_i64 total)
                 unsigned pct = (unsigned)((done * 100u) / (proven_u64)total);
                 snprintf(w->status_line, sizeof(w->status_line),
                          "Downloading %s: %u%% (%llu / %lld bytes)",
-                         proven_u8str_as_cstr(&w->queue.items[i].filename),
+                         rg_u8_cstr(&w->queue.items[i].filename),
                          pct, (unsigned long long)done, (long long)total);
             } else {
                 snprintf(w->status_line, sizeof(w->status_line),
                          "Downloading %s: %llu bytes",
-                         proven_u8str_as_cstr(&w->queue.items[i].filename),
+                         rg_u8_cstr(&w->queue.items[i].filename),
                          (unsigned long long)done);
             }
             break;
@@ -147,12 +147,12 @@ static void rg_check_preset_idx(rg_worker_t *w, size_t idx) {
         return;
     }
     const rg_preset_t *p = &w->settings.presets.items[idx];
-    snprintf(pname, sizeof(pname), "%s", proven_u8str_as_cstr(&p->name));
-    snprintf(pat_url, sizeof(pat_url), "%s", proven_u8str_as_cstr(&p->url));
-    snprintf(idx_url, sizeof(idx_url), "%s", proven_u8str_as_cstr(&p->index));
-    snprintf(uc, sizeof(uc), "%s", proven_u8str_as_cstr(&p->upgrade_code));
-    snprintf(prod, sizeof(prod), "%s", proven_u8str_as_cstr(&p->product_name));
-    snprintf(exep, sizeof(exep), "%s", proven_u8str_as_cstr(&p->exe_path));
+    snprintf(pname, sizeof(pname), "%s", rg_u8_cstr(&p->name));
+    snprintf(pat_url, sizeof(pat_url), "%s", rg_u8_cstr(&p->url));
+    snprintf(idx_url, sizeof(idx_url), "%s", rg_u8_cstr(&p->index));
+    snprintf(uc, sizeof(uc), "%s", rg_u8_cstr(&p->upgrade_code));
+    snprintf(prod, sizeof(prod), "%s", rg_u8_cstr(&p->product_name));
+    snprintf(exep, sizeof(exep), "%s", rg_u8_cstr(&p->exe_path));
     w->rt[idx].checking = true;
     snprintf(w->status_line, sizeof(w->status_line), "Checking %s...", pname);
     LeaveCriticalSection(&w->cs);
@@ -195,8 +195,8 @@ static void rg_check_preset_idx(rg_worker_t *w, size_t idx) {
                 proven_u8str_view_from_cstr(pat_url),
                 w->alloc, &im) == PROVEN_OK && im.found) {
             matched = true;
-            snprintf(l_url, sizeof(l_url), "%s", proven_u8str_as_cstr(&im.url));
-            snprintf(l_ver, sizeof(l_ver), "%s", proven_u8str_as_cstr(&im.version));
+            snprintf(l_url, sizeof(l_url), "%s", rg_u8_cstr(&im.url));
+            snprintf(l_ver, sizeof(l_ver), "%s", rg_u8_cstr(&im.version));
             rg_extract_filename_from_url(l_url, l_fname, sizeof(l_fname));
 
             rg_checksum_spec_t cspec = { 0 };
@@ -297,12 +297,12 @@ static void rg_run_next_download(rg_worker_t *w) {
     }
     it->state = RG_TASK_RUNNING;
     item_id = it->id;
-    snprintf(url, sizeof(url), "%s", proven_u8str_as_cstr(&it->url));
-    snprintf(dest, sizeof(dest), "%s", proven_u8str_as_cstr(&it->dest_path));
-    snprintf(part, sizeof(part), "%s", proven_u8str_as_cstr(&it->part_path));
-    snprintf(val, sizeof(val), "%s", proven_u8str_as_cstr(&it->validator));
-    snprintf(chk, sizeof(chk), "%s", proven_u8str_as_cstr(&it->expected_checksum));
-    snprintf(allow_orig, sizeof(allow_orig), "%s", proven_u8str_as_cstr(&it->allowed_http_origin));
+    snprintf(url, sizeof(url), "%s", rg_u8_cstr(&it->url));
+    snprintf(dest, sizeof(dest), "%s", rg_u8_cstr(&it->dest_path));
+    snprintf(part, sizeof(part), "%s", rg_u8_cstr(&it->part_path));
+    snprintf(val, sizeof(val), "%s", rg_u8_cstr(&it->validator));
+    snprintf(chk, sizeof(chk), "%s", rg_u8_cstr(&it->expected_checksum));
+    snprintf(allow_orig, sizeof(allow_orig), "%s", rg_u8_cstr(&it->allowed_http_origin));
     stored_total = it->total_bytes;
     auto_install = it->auto_install;
     basic_ui = w->settings.options.msi_ui_basic;
@@ -360,7 +360,7 @@ static void rg_run_next_download(rg_worker_t *w) {
                     w->alloc, proven_u8str_view_from_cstr(res.computed_sha256)).value;
             }
             snprintf(w->status_line, sizeof(w->status_line), "Downloaded %s",
-                     proven_u8str_as_cstr(&target->filename));
+                     rg_u8_cstr(&target->filename));
             if (auto_install && rg_ends_with_ci(dest, ".msi")) {
                 trigger_install = true;
             }
@@ -374,15 +374,15 @@ static void rg_run_next_download(rg_worker_t *w) {
             target->state = RG_TASK_FAILED;
             target->checksum_mismatch = true;
             snprintf(w->status_line, sizeof(w->status_line), "Checksum mismatch for %s",
-                     proven_u8str_as_cstr(&target->filename));
+                     rg_u8_cstr(&target->filename));
         } else if (res.outcome == RG_DL_CANCELED) {
             target->state = RG_TASK_CANCELED;
             snprintf(w->status_line, sizeof(w->status_line), "Canceled %s",
-                     proven_u8str_as_cstr(&target->filename));
+                     rg_u8_cstr(&target->filename));
         } else {
             target->state = RG_TASK_FAILED;
             snprintf(w->status_line, sizeof(w->status_line), "Download failed: %s",
-                     proven_u8str_as_cstr(&target->error_msg));
+                     rg_u8_cstr(&target->error_msg));
         }
         rg_worker_save_queue_locked(w);
     }
@@ -609,7 +609,7 @@ void rg_worker_enqueue_download(
     else rg_extract_filename_from_url(url, fname, sizeof(fname));
 
     EnterCriticalSection(&w->cs);
-    const char *dldir = proven_u8str_as_cstr(&w->settings.options.download_dir);
+    const char *dldir = rg_u8_cstr(&w->settings.options.download_dir);
     if (!dldir || dldir[0] == '\0') dldir = w->paths.download_dir;
     (void)rg_win_ensure_dir_utf8(dldir);
 
@@ -642,7 +642,7 @@ void rg_worker_enqueue_preset_install(rg_worker_t *w, size_t idx, bool force_aut
         snprintf(url, sizeof(url), "%s", rt->latest_url);
         snprintf(fname, sizeof(fname), "%s", rt->latest_filename);
         if (rt->latest_sha256[0] != '\0') snprintf(sha, sizeof(sha), "%s", rt->latest_sha256);
-        else snprintf(sha, sizeof(sha), "%s", proven_u8str_as_cstr(&p->expected_checksum));
+        else snprintf(sha, sizeof(sha), "%s", rg_u8_cstr(&p->expected_checksum));
         auto_inst = force_auto_install ||
                     (p->auto_install_override == 1) ||
                     (p->auto_install_override < 0 && w->settings.options.auto_install_msi);
@@ -693,8 +693,8 @@ void rg_worker_cancel_queue_item(rg_worker_t *w, size_t q_idx) {
             w->cancel_current = true;
         } else if (it->state == RG_TASK_PENDING || it->state == RG_TASK_ASK_HTTP) {
             it->state = RG_TASK_CANCELED;
-            const char *pp = proven_u8str_as_cstr(&it->part_path);
-            if (pp && pp[0] != '\0') (void)w->fs.remove_file(w->fs.ctx, pp);
+            const char *pp = rg_u8_cstr(&it->part_path);
+            if (pp[0] != '\0') (void)w->fs.remove_file(w->fs.ctx, pp);
             rg_worker_save_queue_locked(w);
         }
     }

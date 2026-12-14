@@ -110,7 +110,7 @@ static void rg_recompute_template(rg_ui_state_t *ui) {
     }
     proven_u8str_t res = { 0 };
     if (rg_template_resolve(tmpl, b, ui->tokens.count, ui->worker.alloc, &res) == PROVEN_OK) {
-        (void)rg_win_utf8_to_wide(proven_u8str_as_cstr(&res), ui->resolved_w, 1024);
+        (void)rg_win_utf8_to_wide(rg_u8_cstr(&res), ui->resolved_w, 1024);
         proven_u8str_destroy(ui->worker.alloc, &res);
     } else {
         wcscpy(ui->resolved_w, ui->url_w);
@@ -131,9 +131,15 @@ static void rg_put_row_btn(slit_gui_win *w, int id, const wchar_t *label, unsign
     });
 }
 
+static void rg_put_edit(slit_gui_win *w, int id, wchar_t *buf, int cap, int width) {
+    slit_gui_put(w, &(slit_gui_box){
+        .id = id, .behaviour = SLIT_GUI_B_EDIT, .buf = buf, .cap = cap, .width = width,
+    });
+}
+
 static void rg_describe_queue_tab(slit_gui_win *w, rg_ui_state_t *ui) {
     slit_gui_text(w, L"URL / Template", SLIT_GUI_HEADING);
-    slit_gui_edit(w, ID_URL_EDIT, ui->url_w, 1024, 0);
+    rg_put_edit(w, ID_URL_EDIT, ui->url_w, 1024, 620);
     slit_gui_break(w);
 
     for (proven_size_t i = 0; i < ui->tokens.count; i++) {
@@ -152,7 +158,7 @@ static void rg_describe_queue_tab(slit_gui_win *w, rg_ui_state_t *ui) {
     }
 
     slit_gui_text(w, L"Checksum", SLIT_GUI_MUTED);
-    slit_gui_edit(w, ID_CHK_INPUT, ui->chk_w, 192, 0);
+    rg_put_edit(w, ID_CHK_INPUT, ui->chk_w, 192, 480);
     slit_gui_break(w);
 
     slit_gui_button(w, ID_BTN_DOWNLOAD, L"Download", SLIT_GUI_DEFAULT);
@@ -176,10 +182,10 @@ static void rg_describe_queue_tab(slit_gui_win *w, rg_ui_state_t *ui) {
             const rg_queue_item_t *it = &ui->worker.queue.items[i];
             int base = ID_Q_ROW_BASE + (int)(i * 16);
             wchar_t wfname[256] = { 0 };
-            (void)rg_win_utf8_to_wide(proven_u8str_as_cstr(&it->filename), wfname, 256);
+            (void)rg_win_utf8_to_wide(rg_u8_cstr(&it->filename), wfname, 256);
             slit_gui_put(w, &(slit_gui_box){
                 .id = base + 0, .text = wfname, .len = -1,
-                .behaviour = SLIT_GUI_B_TOGGLE, .value = it->selected ? 1 : 0, .width = 180,
+                .behaviour = SLIT_GUI_B_TOGGLE, .value = it->selected ? 1 : 0, .width = 220,
             });
 
             char st_txt[128] = { 0 };
@@ -203,9 +209,8 @@ static void rg_describe_queue_tab(slit_gui_win *w, rg_ui_state_t *ui) {
             } else if (it->state == RG_TASK_CANCELED) {
                 snprintf(st_txt, sizeof(st_txt), "Canceled");
             } else {
-                snprintf(st_txt, sizeof(st_txt), "%s",
-                         proven_u8str_as_cstr(&it->error_msg)[0]
-                             ? proven_u8str_as_cstr(&it->error_msg) : "Failed");
+                const char *emsg = rg_u8_cstr(&it->error_msg);
+                snprintf(st_txt, sizeof(st_txt), "%s", emsg[0] ? emsg : "Failed");
                 st_style = SLIT_GUI_ERROR;
             }
             rg_put_wtext(w, st_txt, st_style, 160);
@@ -220,12 +225,12 @@ static void rg_describe_queue_tab(slit_gui_win *w, rg_ui_state_t *ui) {
                 rg_put_row_btn(w, base + 3, L"Retry", 0);
             }
             if (it->state == RG_TASK_DONE) {
-                const char *dp = proven_u8str_as_cstr(&it->dest_path);
+                const char *dp = rg_u8_cstr(&it->dest_path);
                 size_t dn = strlen(dp);
                 if (dn >= 4 && _stricmp(dp + dn - 4, ".msi") == 0) {
                     rg_put_row_btn(w, base + 4, L"Install", SLIT_GUI_DEFAULT);
                 }
-                if (proven_u8str_as_cstr(&it->expected_checksum)[0] != '\0') {
+                if (rg_u8_cstr(&it->expected_checksum)[0] != '\0') {
                     rg_put_row_btn(w, base + 5, L"Copy SHA", 0);
                 }
             }
@@ -241,22 +246,22 @@ static void rg_describe_presets_tab(slit_gui_win *w, rg_ui_state_t *ui) {
         slit_gui_text(w, ui->edit_idx < 0 ? L"Add Preset / GitHub Repo" : L"Edit Preset", SLIT_GUI_HEADING);
         slit_gui_break(w);
         slit_gui_text(w, L"Name", SLIT_GUI_NORMAL);
-        slit_gui_edit(w, ID_ED_P_NAME, ui->ed_name, 128, 0);
+        rg_put_edit(w, ID_ED_P_NAME, ui->ed_name, 128, 240);
         slit_gui_break(w);
         slit_gui_text(w, L"URL / Repo", SLIT_GUI_NORMAL);
-        slit_gui_edit(w, ID_ED_P_URL, ui->ed_url, 1024, 0);
+        rg_put_edit(w, ID_ED_P_URL, ui->ed_url, 1024, 520);
         slit_gui_button(w, ID_BTN_P_EXPAND, L"Expand GitHub", 0);
         slit_gui_break(w);
         slit_gui_text(w, L"Index Page", SLIT_GUI_NORMAL);
-        slit_gui_edit(w, ID_ED_P_INDEX, ui->ed_index, 1024, 0);
+        rg_put_edit(w, ID_ED_P_INDEX, ui->ed_index, 1024, 620);
         slit_gui_break(w);
         slit_gui_text(w, L"Checksum", SLIT_GUI_NORMAL);
-        slit_gui_edit(w, ID_ED_P_CHK, ui->ed_chk, 192, 0);
+        rg_put_edit(w, ID_ED_P_CHK, ui->ed_chk, 192, 480);
         slit_gui_break(w);
         slit_gui_text(w, L"UpgradeCode", SLIT_GUI_MUTED);
-        slit_gui_edit(w, ID_ED_P_UC, ui->ed_uc, 64, 0);
+        rg_put_edit(w, ID_ED_P_UC, ui->ed_uc, 64, 300);
         slit_gui_text(w, L"Product", SLIT_GUI_MUTED);
-        slit_gui_edit(w, ID_ED_P_PROD, ui->ed_prod, 128, 0);
+        rg_put_edit(w, ID_ED_P_PROD, ui->ed_prod, 128, 200);
         slit_gui_break(w);
         slit_gui_button(w, ID_BTN_P_SAVE, L"Save", SLIT_GUI_DEFAULT);
         slit_gui_button(w, ID_BTN_P_CANCEL, L"Cancel", SLIT_GUI_CANCEL);
@@ -289,7 +294,7 @@ static void rg_describe_presets_tab(slit_gui_win *w, rg_ui_state_t *ui) {
         int base = ID_P_ROW_BASE + (int)(i * 16);
 
         wchar_t wname[128] = { 0 };
-        (void)rg_win_utf8_to_wide(proven_u8str_as_cstr(&p->name), wname, 128);
+        (void)rg_win_utf8_to_wide(rg_u8_cstr(&p->name), wname, 128);
         slit_gui_put(w, &(slit_gui_box){
             .id = base + 0, .text = wname, .len = -1,
             .behaviour = SLIT_GUI_B_TOGGLE, .value = rt->selected ? 1 : 0, .width = 115,
@@ -348,7 +353,7 @@ static void rg_describe_settings_tab(slit_gui_win *w, rg_ui_state_t *ui) {
     slit_gui_break(w);
 
     slit_gui_text(w, L"Download Folder", SLIT_GUI_NORMAL);
-    slit_gui_edit(w, ID_ED_SET_DL, ui->set_dl_dir, RG_WIN_PATH_CAP, 0);
+    rg_put_edit(w, ID_ED_SET_DL, ui->set_dl_dir, RG_WIN_PATH_CAP, 480);
     slit_gui_break(w);
 
     slit_gui_check(w, ID_CHK_SET_AUTO, L"Auto-install .msi after verified download", ui->set_auto_msi);
@@ -387,7 +392,7 @@ static void rg_describe_all(slit_gui_win *w, void *user) {
 static void rg_sync_settings_buffers(rg_ui_state_t *ui) {
     EnterCriticalSection(&ui->worker.cs);
     (void)rg_win_utf8_to_wide(
-        proven_u8str_as_cstr(&ui->worker.settings.options.download_dir),
+        rg_u8_cstr(&ui->worker.settings.options.download_dir),
         ui->set_dl_dir, RG_WIN_PATH_CAP);
     ui->set_auto_msi = ui->worker.settings.options.auto_install_msi;
     ui->set_basic_ui = ui->worker.settings.options.msi_ui_basic;
@@ -408,12 +413,12 @@ static void rg_begin_preset_edit(rg_ui_state_t *ui, int idx) {
         EnterCriticalSection(&ui->worker.cs);
         if ((size_t)idx < ui->worker.settings.presets.count) {
             const rg_preset_t *p = &ui->worker.settings.presets.items[idx];
-            (void)rg_win_utf8_to_wide(proven_u8str_as_cstr(&p->name), ui->ed_name, 128);
-            (void)rg_win_utf8_to_wide(proven_u8str_as_cstr(&p->url), ui->ed_url, 1024);
-            (void)rg_win_utf8_to_wide(proven_u8str_as_cstr(&p->index), ui->ed_index, 1024);
-            (void)rg_win_utf8_to_wide(proven_u8str_as_cstr(&p->expected_checksum), ui->ed_chk, 192);
-            (void)rg_win_utf8_to_wide(proven_u8str_as_cstr(&p->upgrade_code), ui->ed_uc, 64);
-            (void)rg_win_utf8_to_wide(proven_u8str_as_cstr(&p->product_name), ui->ed_prod, 128);
+            (void)rg_win_utf8_to_wide(rg_u8_cstr(&p->name), ui->ed_name, 128);
+            (void)rg_win_utf8_to_wide(rg_u8_cstr(&p->url), ui->ed_url, 1024);
+            (void)rg_win_utf8_to_wide(rg_u8_cstr(&p->index), ui->ed_index, 1024);
+            (void)rg_win_utf8_to_wide(rg_u8_cstr(&p->expected_checksum), ui->ed_chk, 192);
+            (void)rg_win_utf8_to_wide(rg_u8_cstr(&p->upgrade_code), ui->ed_uc, 64);
+            (void)rg_win_utf8_to_wide(rg_u8_cstr(&p->product_name), ui->ed_prod, 128);
         }
         LeaveCriticalSection(&ui->worker.cs);
     }
@@ -544,8 +549,8 @@ static bool rg_on_event(slit_gui_win *w, const slit_gui_event *e, void *user) {
         EnterCriticalSection(&ui->worker.cs);
         for (size_t i = 0; i < ui->worker.queue.count; i++) {
             if (ui->worker.queue.items[i].selected && ui->worker.queue.items[i].state != RG_TASK_RUNNING) {
-                const char *pp = proven_u8str_as_cstr(&ui->worker.queue.items[i].part_path);
-                if (pp && pp[0] != '\0') (void)ui->worker.fs.remove_file(ui->worker.fs.ctx, pp);
+                const char *pp = rg_u8_cstr(&ui->worker.queue.items[i].part_path);
+                if (pp[0] != '\0') (void)ui->worker.fs.remove_file(ui->worker.fs.ctx, pp);
             } else if (ui->worker.queue.items[i].state == RG_TASK_RUNNING) {
                 ui->worker.queue.items[i].selected = false;
             }
@@ -558,7 +563,7 @@ static bool rg_on_event(slit_gui_win *w, const slit_gui_event *e, void *user) {
     if (e->id == ID_BTN_OPEN_DL) {
         char dldir[RG_WIN_PATH_CAP] = { 0 };
         EnterCriticalSection(&ui->worker.cs);
-        snprintf(dldir, sizeof(dldir), "%s", proven_u8str_as_cstr(&ui->worker.settings.options.download_dir));
+        snprintf(dldir, sizeof(dldir), "%s", rg_u8_cstr(&ui->worker.settings.options.download_dir));
         LeaveCriticalSection(&ui->worker.cs);
         rg_win_open_folder(ui->hwnd, dldir);
         return false;
@@ -582,7 +587,7 @@ static bool rg_on_event(slit_gui_win *w, const slit_gui_event *e, void *user) {
             bool mismatch = false;
             EnterCriticalSection(&ui->worker.cs);
             if (idx < ui->worker.queue.count) {
-                snprintf(mpath, sizeof(mpath), "%s", proven_u8str_as_cstr(&ui->worker.queue.items[idx].dest_path));
+                snprintf(mpath, sizeof(mpath), "%s", rg_u8_cstr(&ui->worker.queue.items[idx].dest_path));
                 mismatch = ui->worker.queue.items[idx].checksum_mismatch;
             }
             LeaveCriticalSection(&ui->worker.cs);
@@ -602,8 +607,8 @@ static bool rg_on_event(slit_gui_win *w, const slit_gui_event *e, void *user) {
         if (act == 6) {
             EnterCriticalSection(&ui->worker.cs);
             if (idx < ui->worker.queue.count && ui->worker.queue.items[idx].state != RG_TASK_RUNNING) {
-                const char *pp = proven_u8str_as_cstr(&ui->worker.queue.items[idx].part_path);
-                if (pp && pp[0] != '\0') (void)ui->worker.fs.remove_file(ui->worker.fs.ctx, pp);
+                const char *pp = rg_u8_cstr(&ui->worker.queue.items[idx].part_path);
+                if (pp[0] != '\0') (void)ui->worker.fs.remove_file(ui->worker.fs.ctx, pp);
                 (void)rg_queue_remove_at(ui->worker.alloc, &ui->worker.queue, idx);
                 rg_worker_save_queue_locked(&ui->worker);
             }
@@ -664,12 +669,12 @@ static bool rg_on_event(slit_gui_win *w, const slit_gui_event *e, void *user) {
         if (rg_preset_expand_github_repo(
                 proven_u8str_view_from_cstr(raw), ui->worker.alloc, &en, &eu, &ei) == PROVEN_OK) {
             if (ui->ed_name[0] == L'\0') {
-                (void)rg_win_utf8_to_wide(proven_u8str_as_cstr(&en), ui->ed_name, 128);
+                (void)rg_win_utf8_to_wide(rg_u8_cstr(&en), ui->ed_name, 128);
             }
-            (void)rg_win_utf8_to_wide(proven_u8str_as_cstr(&eu), ui->ed_url, 1024);
-            (void)rg_win_utf8_to_wide(proven_u8str_as_cstr(&ei), ui->ed_index, 1024);
+            (void)rg_win_utf8_to_wide(rg_u8_cstr(&eu), ui->ed_url, 1024);
+            (void)rg_win_utf8_to_wide(rg_u8_cstr(&ei), ui->ed_index, 1024);
             if (ui->ed_prod[0] == L'\0') {
-                (void)rg_win_utf8_to_wide(proven_u8str_as_cstr(&en), ui->ed_prod, 128);
+                (void)rg_win_utf8_to_wide(rg_u8_cstr(&en), ui->ed_prod, 128);
             }
             proven_u8str_destroy(ui->worker.alloc, &en);
             proven_u8str_destroy(ui->worker.alloc, &eu);
@@ -693,10 +698,10 @@ static bool rg_on_event(slit_gui_win *w, const slit_gui_event *e, void *user) {
             EnterCriticalSection(&ui->worker.cs);
             if (idx < ui->worker.settings.presets.count) {
                 const rg_preset_t *p = &ui->worker.settings.presets.items[idx];
-                (void)rg_win_utf8_to_wide(proven_u8str_as_cstr(&p->url), ui->url_w, 1024);
-                (void)rg_win_utf8_to_wide(proven_u8str_as_cstr(&p->expected_checksum), ui->chk_w, 192);
+                (void)rg_win_utf8_to_wide(rg_u8_cstr(&p->url), ui->url_w, 1024);
+                (void)rg_win_utf8_to_wide(rg_u8_cstr(&p->expected_checksum), ui->chk_w, 192);
                 const char *known_v = (idx < ui->worker.rt_count && ui->worker.rt[idx].latest_ver[0] != '\0')
-                    ? ui->worker.rt[idx].latest_ver : proven_u8str_as_cstr(&p->last_version);
+                    ? ui->worker.rt[idx].latest_ver : rg_u8_cstr(&p->last_version);
                 (void)rg_win_utf8_to_wide(known_v, ui->tok_w[0], 128);
             }
             LeaveCriticalSection(&ui->worker.cs);
@@ -852,8 +857,8 @@ int rg_win_app_run(HINSTANCE hInstance) {
     if (!RegisterClassExW(&wc)) return 1;
 
     UINT dpi = GetDpiForSystem();
-    int w_px = MulDiv(760, (int)dpi, 96);
-    int h_px = MulDiv(520, (int)dpi, 96);
+    int w_px = MulDiv(880, (int)dpi, 96);
+    int h_px = MulDiv(540, (int)dpi, 96);
     RECT wr = { 0, 0, w_px, h_px };
     AdjustWindowRectExForDpi(&wr, WS_OVERLAPPEDWINDOW, FALSE, 0, dpi);
 
@@ -881,8 +886,8 @@ int rg_win_app_run(HINSTANCE hInstance) {
         .on_event = rg_on_event,
         .user = &g_ui,
         .flags = SLIT_GUI_UNICODE_GLYPHS | SLIT_GUI_COMPACT,
-        .width_dip = 760,
-        .height_dip = 520,
+        .width_dip = 880,
+        .height_dip = 540,
         .max_boxes = 512,
         .text_units = 16384,
     };

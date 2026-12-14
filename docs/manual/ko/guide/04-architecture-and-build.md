@@ -30,5 +30,8 @@ sh scripts/dist.sh           # dist/rubraget-<ver>.msi, -win-x64.exe, SHA256SUMS
 
 ## 현재 검증 범위
 
-- **검증 완료**: 이식 가능한 `src/core/` 전체 단위 테스트와 루프백 `proven_http_server` 통합 테스트가 Linux ASan, UBSan, 누수 검사(`./nob test`)에서 통과했습니다. Windows x64 교차 빌드(`./nob build -target windows`) 및 `rubrapack lint`(오류 0, 경고 0)도 통과했습니다.
-- **Windows VM 검증 대기**: `slit_gui_lib` 실화면 렌더링, Windows `crypt32` 기반 실 GitHub API HTTPS 통신, 실환경 `msi.dll`/레지스트리 스캔, `msiexec.exe` 업그레이드 및 자기 업데이트 동작은 실제 Windows 10/11 환경에서 추가 검증이 필요합니다.
+- **검증 완료 (`v0.1.1`)**:
+  - Linux ASan, UBSan, 누수 검사 환경에서 이식 가능한 `src/core/` 단위 테스트와 루프백 `proven_http_server` 통합 테스트 통과 (`./nob test`).
+  - MinGW-w64 Windows x64 교차 빌드 (`./nob build -target windows`) 및 `.msi` 정적 검증 (`rubrapack lint`, 오류 0 / 경고 0) 통과.
+  - Windows 11 VM 실기 검증: `rubraget-tests.exe` 3회 연속 통과, `msiexec.exe` 무음 설치·제거(`rubraget.msi`), 실제 GitHub Releases `crypt32` TLS 조회 및 `.msi` 다운로드 + SHA-256 검증·`queue.ini` 저장, `UpgradeCode`/Uninstall 레지스트리 기반 로컬 버전 비교(`RubraGet` / `RubraKey`) 확인.
+- **추후 확인 범위**: 구버전 RubraGet 설치 상태에서 새 버전 `/qb` 업그레이드 및 자기 업데이트 실기 시나리오, 프록시/WPAD 환경 테스트.

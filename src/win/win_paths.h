@@ -12,6 +12,12 @@
 
 #define RG_WIN_PATH_CAP 1024
 
+/** @brief Null-safe UTF-8 C-string view helper (`proven_u8str_as_cstr` returns nullptr on zero-init strings). */
+static inline const char *rg_u8_cstr(const proven_u8str_t *s) {
+    const char *p = s ? proven_u8str_as_cstr(s) : nullptr;
+    return p ? p : "";
+}
+
 typedef struct {
     bool portable_mode;
     char exe_path[RG_WIN_PATH_CAP];

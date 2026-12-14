@@ -4,7 +4,11 @@
 
 `proven_c_lib`, `slit_gui_lib`, Win32/WinAPI를 기반으로 ISO C23으로 구현한 네이티브 Windows x64 GitHub 릴리스 다운로더 및 MSI 설치 관리 도구입니다.
 
+![Windows 11에서 GitHub 릴리스와 로컬 버전을 비교 중인 RubraGet Presets 탭](screenshots/presets-tab.png)
+
 RubraGet은 [ReteGet](https://github.com/rubidus-api/reteget_apk)의 Windows 대응 앱으로, 미리 등록된 GitHub 저장소(기본 Rubra 시리즈 6종 및 사용자 지정 저장소·URL 템플릿)에서 최신 릴리스를 조회하고, 로컬에 설치된 버전과 비교해 업데이트가 필요할 때 검증된 HTTPS 이어받기와 무결성 검사를 거쳐 `msiexec.exe` 설치를 진행합니다.
+
+![템플릿 치환과 완료된 MSI 다운로드 대기열을 보여 주는 Queue & URL 탭](screenshots/queue-tab.png)
 
 ## 주요 기능
 
@@ -35,8 +39,11 @@ sh scripts/dist.sh           # dist/ 단독 실행 파일, .msi 생성·lint, SH
 
 ## 검증 현황
 
-- **검증 완료 (`v0.1.0`)**: 이식 가능한 ISO C23 코어 단위 테스트와 루프백 `proven_http_server` 통합 테스트가 Linux ASan, UBSan, 누수 검사(`./nob test`)에서 통과했으며, MinGW-w64 교차 빌드(`./nob build -target windows`) 및 `rubrapack lint`가 완료되었습니다.
-- **Windows VM 검증 대기**: 실제 Windows 10/11 환경에서의 SlitGUI 화면 동작, Windows `crypt32` TLS 실서버 연결, `msi.dll`/레지스트리 감지 및 `msiexec.exe` 업그레이드·자기 업데이트 실기 테스트는 아직 수행되지 않았습니다.
+- **검증 완료 (`v0.1.1`)**:
+  - Linux ASan + UBSan + 누수 검사 단위 및 루프백 `proven_http_server` 테스트 (`./nob test`).
+  - MinGW-w64 Windows x64 교차 빌드 (`./nob build -target windows`) 및 `rubrapack lint` (오류 0, 경고 0).
+  - Windows 11 VM 실기 검증: `rubraget-tests.exe` 3회 연속 통과, `msiexec` 설치·제거, 실 GitHub Releases `crypt32` TLS 조회 및 `.msi` 다운로드 + SHA-256·`queue.ini` 저장, `UpgradeCode`/Uninstall 레지스트리 기반 로컬 버전 비교 확인.
+- **추후 확인 항목**: 구버전 설치 상태에서 새 버전 `msiexec /qb` 업그레이드 및 자기 업데이트 실기 시나리오, 프록시/WPAD 환경 지원.
 
 ## 문서
 

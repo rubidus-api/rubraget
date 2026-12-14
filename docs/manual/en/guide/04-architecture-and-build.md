@@ -30,5 +30,8 @@ All C translation units compile under `-std=c23 -Wall -Wextra -Werror`.
 
 ## Verification Scope
 
-- **Verified**: All portable `src/core/` unit tests and loopback `proven_http_server` tests pass under Linux ASan, UBSan, and leak detection (`./nob test`). Windows x64 cross-compilation (`./nob build -target windows`) and `.msi` validation (`rubrapack lint`, 0 errors / 0 warnings) pass.
-- **Pending Windows VM verification**: Interactive Win32 GUI rendering (`slit_gui_lib`), live Windows `crypt32` TLS against GitHub API, `msi.dll` / registry scanning on target machines, and `msiexec.exe` upgrade/self-update execution require a native Windows 10/11 test run.
+- **Verified (`v0.1.1`)**:
+  - Linux ASan + UBSan + leak detection across all portable `src/core/` unit tests and loopback `proven_http_server` integration tests (`./nob test`).
+  - MinGW-w64 Windows x64 cross-compilation (`./nob build -target windows`) and `.msi` static validation (`rubrapack lint`, 0 errors / 0 warnings).
+  - Native Windows 11 VM execution: `rubraget-tests.exe` (3 consecutive clean runs), silent `msiexec.exe` install and uninstall (`rubraget.msi`), live GitHub Releases `crypt32` TLS query & `.msi` download with SHA-256 verification and `queue.ini` persistence, and `UpgradeCode`/Uninstall registry version comparison (`RubraGet` / `RubraKey`).
+- **Future test coverage**: Interactive `/qb` / self-update upgrade path from an older installed RubraGet package and enterprise HTTP proxy / WPAD environments.

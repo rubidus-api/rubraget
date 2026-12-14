@@ -4,7 +4,11 @@ English · [한국어](README.ko.md) · [Project Page](https://rubidus-api.githu
 
 Native Windows x64 GitHub release downloader and MSI installer manager built in ISO C23 using `proven_c_lib`, `slit_gui_lib`, and Win32/WinAPI.
 
+![RubraGet Presets tab checking GitHub releases and local versions on Windows 11](screenshots/presets-tab.png)
+
 RubraGet is the Windows counterpart of [ReteGet](https://github.com/rubidus-api/reteget_apk): it tracks pre-registered GitHub repositories (the 6 built-in Rubra series packages plus user-defined repos or URL templates), checks GitHub Releases against locally installed Windows versions, safely downloads and verifies `.msi` packages over HTTPS with `.part` resume, and launches `msiexec.exe` either on confirmation or opt-in auto-install.
+
+![RubraGet Queue & URL tab showing template resolution and completed MSI download](screenshots/queue-tab.png)
 
 ## Highlights
 
@@ -35,8 +39,11 @@ All C translation units build under `-std=c23 -Wall -Wextra -Werror`.
 
 ## Status
 
-- **Verified (`v0.1.0`)**: Portable ISO C23 core tests and loopback `proven_http_server` tests pass under Linux ASan, UBSan, and leak detection (`./nob test`); MinGW-w64 Windows x64 cross-build (`./nob build -target windows`) and `rubrapack lint` pass cleanly.
-- **Pending Windows VM Verification**: Live interactive Win32/SlitGUI UI, Windows `crypt32` TLS requests to GitHub, live `msi.dll`/registry detection, and `msiexec.exe` upgrade/self-update execution have not yet been executed inside a Windows 10/11 VM.
+- **Verified (`v0.1.1`)**:
+  - Linux ASan + UBSan + leak-checked unit and loopback `proven_http_server` suite (`./nob test`).
+  - MinGW-w64 Windows x64 cross-build (`./nob build -target windows`) and `rubrapack lint` (0 errors, 0 warnings).
+  - Native Windows 11 VM verification: `rubraget-tests.exe` (3 consecutive runs), silent `msiexec` install/uninstall, live `crypt32` TLS GitHub Releases query & `.msi` download with SHA-256 verification and `queue.ini` persistence, and `UpgradeCode`/Uninstall registry version comparison.
+- **Pending Future Verification**: Interactive `/qb` / self-update MSI upgrade flow from an older installed RubraGet package and enterprise HTTP proxy / WPAD scenarios.
 
 ## Documentation
 
