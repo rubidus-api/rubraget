@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RubraGet</title><meta name="description" content="proven_c_lib, slit_gui_lib, Win32 API로 작성한 ISO C23 네이티브 Windows x64 GitHub 릴리스 및 MSI 설치 관리 도구."><link rel="alternate" hreflang="en" href="../en/index.html"><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><style>@font-face { font-family:"Doc Serif"; src:url("../fonts/serif.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Serif"; src:url("../fonts/serif-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Serif"; src:url("../fonts/serif-italic.woff2") format("woff2");
+  font-weight:400; font-style:italic; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Serif"; src:url("../fonts/serif-kr.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Serif"; src:url("../fonts/serif-kr-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Sans"; src:url("../fonts/sans.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Sans"; src:url("../fonts/sans-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap;
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2100-21FF,U+2190-2BFF; }
+@font-face { font-family:"Doc Sans"; src:url("../fonts/sans-kr.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Sans"; src:url("../fonts/sans-kr-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono"; src:url("../fonts/mono.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono"; src:url("../fonts/mono-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono En"; src:url("../fonts/mono-en.woff2") format("woff2");
+  font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Doc Mono En"; src:url("../fonts/mono-en-bold.woff2") format("woff2");
+  font-weight:700; font-style:normal; font-display:swap; }
+</style><link rel="stylesheet" href="/kit/v1/doc.css" onerror="this.onerror=null;this.href='../assets/kit/v1/doc.css'"><link rel="stylesheet" href="/kit/v1/home.css" onerror="this.onerror=null;this.href='../assets/kit/v1/home.css'"><script>(function(){try{var L=localStorage,o='';if(o&&o!=='doc-read'&&L.getItem(o)!==null&&L.getItem('doc-read')===null){var v=JSON.parse(L.getItem(o)||'{}');delete v.width;L.setItem('doc-read',JSON.stringify(v));L.removeItem(o);}var s=JSON.parse(L.getItem('doc-read')||'{}');var r=document.documentElement;if(s.theme&&s.theme!=='auto')r.setAttribute('data-theme',s.theme);if(s.fg)r.style.setProperty('--fg',s.fg);if(s.bg)r.style.setProperty('--bg',s.bg);if(s.link)r.style.setProperty('--link',s.link);if(s.width==='fit')r.setAttribute('data-measure','fit');if(s.layout==='desktop'||s.layout==='mobile')r.setAttribute('data-layout',s.layout);if(s.layout==='desktop'){var m=document.querySelector('meta[name=viewport]');if(m)m.setAttribute('content','width=1100');}}catch(e){}})();try{var L=localStorage,s=JSON.parse(L.getItem('doc-read')||'{}');s.lang='ko';L.setItem('doc-read',JSON.stringify(s));}catch(e){}</script></head>
+<body class="home"><div class="bar"><button class="menu-btn" id="set-open" type="button" aria-expanded="false" aria-controls="here-panel" aria-label="메뉴" title="메뉴">☰</button> <a class="back" href="https://rubidus-api.github.io/" title="뒤로">← <span class="lbl">뒤로</span></a> <span class="place"><strong>RubraGet</strong></span><span class="bar-nav"><span class="nb prev off" aria-hidden="true">‹ <span class="lbl">이전</span></span><a class="nb toc" href="../ko/manual/index.html"><span class="lbl">목차</span></a><span class="nb next off" aria-hidden="true"><span class="lbl">다음</span> ›</span></span></div><div id="here-panel" class="here-panel" hidden></div>
+<main id="content" class="home-main"><header class="home-head"><h1><svg class="icon" aria-hidden="true" focusable="false" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <rect x="8" y="8" width="240" height="240" rx="46" fill="#9b1b30"/>
+  <rect x="112" y="44" width="32" height="82" rx="8" fill="#ffffff"/>
+  <polygon points="74,112 182,112 128,172" fill="#ffffff"/>
+  <rect x="52" y="150" width="22" height="58" rx="8" fill="#ffffff"/>
+  <rect x="182" y="150" width="22" height="58" rx="8" fill="#ffffff"/>
+  <rect x="52" y="186" width="152" height="22" rx="8" fill="#ffffff"/>
+</svg>RubraGet</h1><p class="what">proven_c_lib, slit_gui_lib, Win32 API로 작성한 ISO C23 네이티브 Windows x64 GitHub 릴리스 및 MSI 설치 관리 도구.</p><p class="pitch">로컬에 설치된 버전과 GitHub 최신 릴리스를 비교해 안내하고, 검증된 HTTPS .part 이어받기와 체크섬 검증을 거쳐 msiexec 설치를 실행합니다.</p><nav class="links"><a class="primary" href="https://github.com/rubidus-api/rubraget/releases/latest">내려받기</a><a href="https://github.com/rubidus-api/rubraget">GitHub</a><a href="../ko/manual/index.html">매뉴얼</a><a href="https://rubidus-api.github.io/rubraget/download/rubraget-manual-0.1.2-ko.pdf">매뉴얼 PDF</a><a href="../ko/manual/guide-01-getting-started.html">시작하기</a><a href="../ko/manual/guide-02-templates-and-presets.html">프리셋과 버전 비교</a><a href="../ko/manual/guide-04-architecture-and-build.html">구조와 빌드</a></nav></header>
+<section id="background"><h2>배경</h2><p>RubraGet은 Rubra 시리즈(RubraGet, RubraView, RubraKey, RubraBox, RubraSpice, RubraPack)와 사용자 지정 GitHub 저장소·URL 템플릿의 Windows 배포본을 한곳에서 관리합니다.</p><p>이식 가능한 ISO C23 코어가 자연 정렬 기반 버전 비교와 템플릿 치환을 수행하고, Windows Installer UpgradeCode·제거 레지스트리·실행 파일 버전과 대조한 뒤, proven_c_lib + Windows crypt32 검증 HTTPS, 강한 ETag / If-Range 기반 .part 이어받기, SHA256SUMS 및 GitHub 자산 해시 검증을 거쳐 사용자 확인 또는 선택적 자동 옵션으로 msiexec.exe를 호출합니다.</p></section><section id="features"><h2>기능</h2><div class="features"><article class="feature"><a class="pic" href="../shots/presets-tab.png"><img src="../shots/presets-tab.png" width="882" height="572" alt="Windows 11에서 로컬 설치 버전과 GitHub 최신 릴리스 버전을 비교해 표시하는 RubraGet Presets 탭" loading="lazy"></a><h3>설치 버전 비교 및 안전한 MSI 설치</h3><p>`msi.dll` UpgradeCode, Uninstall 레지스트리, PE 파일 버전을 조회해 `Not installed`, `Update needed`, `Up to date`, `Local newer` 상태로 분류하고 사용자 확인 또는 선택적 자동 옵션으로 `msiexec.exe /i &quot;&lt;path&gt;&quot; /qb`를 실행합니다. <a href="../ko/manual/guide-02-templates-and-presets.html">프리셋과 버전 비교</a></p><pre class="sample"><code class="language-ini">name=RubraGet
+url=https://github.com/rubidus-api/rubraget/releases/download/v{1}/rubraget-*{1}*.msi
+index=https://api.github.com/repos/rubidus-api/rubraget/releases?per_page=20
+upgrade_code={8A4F2C1E-6B9D-4E3A-9C7B-2F5E1D8A4C60}</code></pre></article><article class="feature"><div class="shots"><a class="pic" href="../shots/queue-tab.png"><img src="../shots/queue-tab.png" width="882" height="572" alt="URL 템플릿 치환과 완료된 MSI 다운로드를 보여 주는 Queue &amp; URL 탭" loading="lazy"></a><a class="pic" href="../shots/settings-tab.png"><img src="../shots/settings-tab.png" width="882" height="572" alt="포터블 설정 경로와 INI/TOML 내보내기·가져오기를 보여 주는 Settings 탭" loading="lazy"></a></div><h3>대기열, 포터블 모드 및 검증된 C23 코어</h3><p>URL 템플릿 치환과 Windows `crypt32` HTTPS·SHA-256 검증을 거쳐 `.msi`를 내려받으며, 포터블 `rubraget.ini` 또는 `%LOCALAPPDATA%\RubraGet\` 저장을 자동 전환합니다. Linux ASan+UBSan과 Windows 11에서 모두 검증되었습니다. <a href="../ko/manual/guide-04-architecture-and-build.html">구조와 빌드</a></p><pre class="sample"><code class="language-sh">cc nob.c -o nob
+./nob test                   # Linux ASan+UBSan 코어 및 루프백 HTTP 테스트
+./nob build -target windows  # Windows x64 교차 빌드 (rubraget.exe)
+sh scripts/dist.sh           # dist/rubraget-&lt;ver&gt;.msi 및 SHA256SUMS 패키징</code></pre></article></div></section>
+<footer id="license" class="home-foot"><a href="https://github.com/rubidus-api/rubraget/blob/main/LICENSE">MIT License</a> &middot; &copy; 2026 rubidus-api &middot; 연락처: rubidus [at] gmail.com &middot; v0.1.2</footer></main><script type="application/json" id="doc-data">{"lang": "ko", "other": "../en/index.html", "ver": "v0.1.2", "toc_full": "", "pdf": "https://rubidus-api.github.io/rubraget/download/rubraget-manual-0.1.2-ko.pdf", "repo": "https://github.com/rubidus-api/rubraget", "home": "https://rubidus-api.github.io/", "repos": "https://github.com/rubidus-api?tab=repositories", "t_repo": "RubraGet GitHub 저장소", "t_home": "rubidus-api.github.io - 전체 프로젝트", "t_repos": "github.com/rubidus-api - 전체 저장소", "links": [], "colors": false, "search_none": "찾은 항목이 없습니다"}</script><script src="/kit/v1/doc.js" onerror="var s=document.createElement('script');s.src='../assets/kit/v1/doc.js';document.body.appendChild(s)"></script></body></html>
